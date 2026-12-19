@@ -1,0 +1,108 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Flow Watch</title>
+<style>
+:root{--a:#6c8cff;--bg:#0b0f1a;--t:#eef1ff;--m:#9aa3c4;--g:rgba(255,255,255,.07);--b:rgba(255,255,255,.14);--ok:#4de0c0;--no:#ff6b8b}
+[data-th=light]{--bg:#e9eefc;--t:#161b33;--m:#5b6486;--g:rgba(255,255,255,.55);--b:rgba(255,255,255,.9)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--t);min-height:100vh}
+body:before,body:after{content:"";position:fixed;width:340px;height:340px;border-radius:50%;filter:blur(90px);z-index:-1;opacity:.5}
+body:before{background:var(--a);top:-80px;left:-80px}body:after{background:#a66bff;bottom:40px;right:-100px}
+.glass{background:var(--g);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--b);border-radius:18px}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:0 0 18px 18px;border-top:0}
+header h1{font-size:17px;margin:0;flex:1}
+button{font:inherit;color:inherit;background:var(--g);border:1px solid var(--b);border-radius:12px;padding:8px 12px}
+.ib{width:38px;height:38px;padding:0;font-size:18px}
+main{padding:70px 14px 90px;max-width:720px;margin:auto}
+nav{position:fixed;bottom:10px;left:10px;right:10px;z-index:5;display:flex;padding:6px}
+nav a{flex:1;text-align:center;padding:8px 0;border-radius:14px;color:var(--m);font-size:11px;position:relative}
+nav a span{display:block;font-size:19px}nav a.on{color:var(--t);background:var(--a)}
+nav i{position:absolute;top:4px;right:22%;width:9px;height:9px;border-radius:50%;background:var(--no)}
+.card{padding:14px;margin-bottom:12px}.card h3{margin:0 0 8px;font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.stat{padding:14px}.stat b{font-size:24px;display:block}.stat small{color:var(--m)}
+.row{padding:12px;margin-bottom:8px;display:block}.row p{margin:0 0 4px;font-weight:600}.row small{color:var(--m)}
+.pill{display:inline-block;font-size:10px;padding:2px 8px;border-radius:99px;background:var(--a);color:#fff;margin-right:6px}
+.pill.ok{background:var(--ok);color:#012}.pill.no{background:var(--no)}.pill.pre{background:#a66bff}
+.bars{display:flex;align-items:flex-end;gap:4px;height:70px}.bars div{flex:1;background:linear-gradient(var(--a),#a66bff);border-radius:4px 4px 0 0;min-height:3px}
+.lang{display:flex;height:10px;border-radius:9px;overflow:hidden;margin:6px 0}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1}.seg .on{background:var(--a);color:#fff}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:260px;z-index:9;padding:70px 14px;transform:translateX(-105%);transition:.25s;border-radius:0 22px 22px 0}
+#drawer.o{transform:none}#drawer a{display:block;padding:12px;border-radius:12px;color:var(--t)}
+#sheet{position:fixed;inset:6% 0 0;z-index:10;padding:16px;overflow:auto;transform:translateY(110%);transition:.3s;border-radius:24px 24px 0 0}#sheet.o{transform:none}
+#scrim{position:fixed;inset:0;z-index:8;background:#0008;display:none}
+pre{white-space:pre-wrap;word-break:break-all;font-size:11px;background:#0005;color:#dfe4ff;padding:8px;border-radius:10px;max-height:240px;overflow:auto}
+.ad{color:var(--ok)}.de{color:var(--no)}
+input,select{width:100%;padding:10px;margin:4px 0 12px;border-radius:12px;border:1px solid var(--b);background:var(--g);color:var(--t);font:inherit}
+a{color:var(--a)}details{margin-top:8px}summary{color:var(--a)}.sec{display:inline-block;margin:10px 0 4px;font-weight:700}label{color:var(--m);font-size:12px}.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:20;padding:8px 14px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;animation:p 1.5s infinite}@keyframes p{50%{opacity:.3}}
+</style></head><body>
+<header class="glass"><button class="ib" onclick="menu(1)">☰</button><h1 id="ttl">Flow Watch</h1><span class="dot"></span><button class="ib" onclick="load(1)">⟳</button></header>
+<div id="scrim" onclick="menu(0);sheet(0)"></div>
+<div id="drawer" class="glass"><h2 style="margin:0 0 10px">Flow Watch</h2>
+<a href="#" onclick="go('home')">🏠 Dashboard</a><a href="#" onclick="go('main')">🌿 Main</a><a href="#" onclick="go('nightly')">🌙 Nightly</a><a href="#" onclick="go('rel')">📦 Releases</a><a href="#" onclick="go('set')">⚙️ Settings</a>
+<a href="#" onclick="ext('https://github.com/'+S.repo)">↗ Open on GitHub</a></div>
+<main id="v"></main><div id="sheet" class="glass"></div>
+<nav class="glass" id="nav"></nav>
+<script>
+const D={repo:'Flow-Tube/Flow',main:'main',nightly:'nightly',token:'',th:'dark',a:'#6c8cff',rf:60};
+let S=Object.assign({},D,JSON.parse(localStorage.fs||'{}')),tab='home',hist=[];
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const ago=d=>{let s=(Date.now()-new Date(d))/1e3;for(const[n,u]of[['d',86400],['h',3600],['m',60]])if(s>=u)return Math.floor(s/u)+n+' ago';return 'now'};
+const md=t=>esc(t).replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a onclick="ext(\'$2\')">$1</a>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/^[-*] (.*)$/gm,'<div style="margin:5px 0">• $1</div>').replace(/^#+ (.*)$/gm,(m,x)=>'<span class="sec">'+(/new/i.test(x)?'🆕 ':/improv/i.test(x)?'✨ ':/fix/i.test(x)?'🛠 ':'')+x+'</span>').replace(/\n(?!<)/g,'<br>')
+const ext=u=>{location.href=u};
+function css(){document.documentElement.dataset.th=S.th;document.documentElement.style.setProperty('--a',S.a)}css();
+const store=()=>localStorage.fs=JSON.stringify(S);
+async function api(p){const u='https://api.github.com/repos/'+S.repo+p,k='c:'+u;
+ try{const r=await fetch(u,{headers:Object.assign({Accept:'application/vnd.github+json'},S.token?{Authorization:'Bearer '+S.token}:{})});
+ if(!r.ok)throw new Error(r.status==403?'Rate limit – add a token in Settings':r.status==404?'Not found: '+p:r.status);
+ const j=await r.json();try{localStorage[k]=JSON.stringify(j)}catch(e){}return j}
+ catch(e){if(localStorage[k]){toast('Offline – showing cached');return JSON.parse(localStorage[k])}throw e}}
+function toast(t){const e=document.createElement('div');e.className='toast glass';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2500)}
+function menu(o){$('drawer').classList.toggle('o',!!o);$('scrim').style.display=o?'block':'none'}
+function sheet(o,h){$('sheet').classList.toggle('o',!!o);$('scrim').style.display=o?'block':'none';if(h)$('sheet').innerHTML='<button onclick="sheet(0)" style="float:right">✕</button>'+h}
+window.goBack=()=>{if($('sheet').classList.contains('o')||$('drawer').classList.contains('o')){sheet(0);menu(0);return true}if(tab!='home'){go('home');return true}return false};
+const T=[['home','🏠','Home'],['main','🌿','Main'],['nightly','🌙','Nightly'],['rel','📦','Releases'],['set','⚙️','Settings']];
+function nav(){const seen=JSON.parse(localStorage.seen||'{}');$('nav').innerHTML=T.map(([k,i,n])=>`<a href="#" class="${tab==k?'on':''}" onclick="go('${k}')"><span>${i}</span>${n}${(k=='main'||k=='nightly')&&seen['new_'+k]&&tab!=k?'<i></i>':''}</a>`).join('')}
+function go(t){tab=t;menu(0);sheet(0);$('ttl').textContent=T.find(x=>x[0]==t)[2];if(t=='main'||t=='nightly'){const s=JSON.parse(localStorage.seen||'{}');delete s['new_'+t];localStorage.seen=JSON.stringify(s)}nav();load()}
+async function load(f){const v=$('v');if(f)toast('Refreshing…');try{await ({home,main:()=>commits('main'),nightly:()=>commits('nightly'),rel,set})[tab]()}catch(e){v.innerHTML=`<div class="card glass">⚠️ ${esc(e.message)}</div>`}}
+const cRow=c=>`<a class="row glass" onclick="detail('${c.sha}')"><p>${esc(c.commit.message.split('\n')[0])}</p><small>${esc(c.commit.author.name)} · ${ago(c.commit.author.date)} · <code>${c.sha.slice(0,7)}</code></small></a>`;
+async function track(k,sha){const s=JSON.parse(localStorage.seen||'{}');if(s[k]&&s[k]!=sha&&tab!=k){s['new_'+k]=1;toast('New update on '+k+'!')}s[k]=sha;localStorage.seen=JSON.stringify(s);nav()}
+const rc=(x,open)=>`<div class="card glass"><span class="pill ${x.prerelease?'pre':''}">${x.prerelease?'Nightly':'Stable'}</span><b>${esc(x.name||x.tag_name)}</b><br><small>${esc(x.tag_name)} · ${ago(x.published_at)}${x.assets.length?' · '+x.assets.length+' files':''}</small><details ${open?'open':''}><summary>What changed</summary><p>${md(x.body||'No notes')}</p></details><div style="margin-top:8px">${x.assets.map(a=>`<button style="margin:3px" onclick="ext('${a.browser_download_url}')">⬇ ${esc(a.name)} <small>${(a.size/1048576).toFixed(1)}MB</small></button>`).join('')}</div></div>`;
+const nsig=n=>n.id+'|'+n.published_at+'|'+(n.assets[0]?.updated_at||'');
+async function home(){$('v').innerHTML='<div class="card glass">Loading…</div>';
+ const[r,m,n,rl,l,ct]=await Promise.all([api(''),api('/commits?per_page=30'),api('/releases/tags/'+S.nightly).catch(()=>null),api('/releases?per_page=10').catch(()=>[]),api('/languages').catch(()=>({})),api('/contributors?per_page=6').catch(()=>[])]);
+ track('main',m[0]?.sha);if(n)track('nightly',nsig(n));
+ const st=rl.find(x=>!x.prerelease);
+ const days={};m.forEach(c=>{const d=c.commit.author.date.slice(0,10);days[d]=(days[d]||0)+1});const dv=Object.values(days).reverse().slice(-14),mx=Math.max(...dv,1);
+ const tot=Object.values(l).reduce((a,b)=>a+b,0)||1,cols=['#6c8cff','#a66bff','#4de0c0','#ffb86b','#ff6b8b'];
+ $('v').innerHTML=`<div class="card glass"><b>${esc(r.name)}</b><br><small>${esc(r.description||'')}</small></div><div class="grid"><div class="stat glass"><b>⭐ ${r.stargazers_count}</b><small>Stars</small></div><div class="stat glass"><b>🍴 ${r.forks_count}</b><small>Forks</small></div><div class="stat glass"><b>🐞 ${r.open_issues_count}</b><small>Open issues</small></div><div class="stat glass"><b>${esc(r.default_branch)}</b><small>Default branch</small></div></div>
+ <div class="card glass"><h3>Stable</h3>${st?`<span class="pill">Stable</span><b>${esc(st.name||st.tag_name)}</b> <small>${ago(st.published_at)}</small>`:'—'}</div>
+ <div class="card glass"><h3>Nightly</h3>${n?`<span class="pill pre">Nightly</span><b>${esc(n.name)}</b> <small>${ago(n.published_at)}</small><br><small>${esc((n.body||'').split('\n')[0])}</small>`:'<small>No release tagged “'+esc(S.nightly)+'”.</small>'}</div>
+ <div class="card glass"><h3>Latest commit</h3>${m[0]?cRow(m[0]):'—'}</div>
+ <div class="card glass"><h3>Commit activity</h3><div class="bars">${dv.map(x=>`<div style="height:${x/mx*100}%"></div>`).join('')}</div></div>
+ <div class="card glass"><h3>Languages</h3><div class="lang">${Object.entries(l).map(([k,x],i)=>`<div style="width:${x/tot*100}%;background:${cols[i%5]}"></div>`).join('')}</div><small>${Object.entries(l).slice(0,5).map(([k,x],i)=>`<span style="color:${cols[i]}">●</span> ${k} ${(x/tot*100).toFixed(0)}%`).join(' &nbsp; ')}</small></div>
+ <div class="card glass"><h3>Contributors</h3>${ct.map?ct.map(c=>`<small>👤 ${esc(c.login)} (${c.contributions}) &nbsp;</small>`).join(''):''}</div>`}
+async function commits(b){$('v').innerHTML='<div class="card glass">Loading…</div>';let h='';
+ if(b=='main'){const[rl,c]=await Promise.all([api('/releases?per_page=10'),api('/commits?per_page=40')]);track('main',c[0]?.sha);const st=rl.filter(x=>!x.prerelease);
+  h=(st[0]?rc(st[0],1):'')+(st[1]?'<h3 style="color:var(--m);font-size:12px">PREVIOUS STABLE</h3>'+st.slice(1,4).map(x=>rc(x)).join(''):'')+'<h3 style="color:var(--m);font-size:12px">LATEST COMMITS</h3>'+c.map(cRow).join('')}
+ else{const[n,cmp,runs]=await Promise.all([api('/releases/tags/'+S.nightly).catch(()=>null),api('/compare/'+S.nightly+'...HEAD').catch(()=>null),api('/actions/runs?per_page=8').catch(()=>null)]);
+  if(n)track('nightly',nsig(n));
+  h=(n?rc(n,1):'<div class="card glass">No release tagged “'+esc(S.nightly)+'”. Change it in Settings.</div>')
+  +(cmp?`<div class="card glass"><h3>Since this nightly</h3><span class="pill">${cmp.ahead_by} new commits</span><small>${cmp.files?.length||0} files changed</small></div>`+(cmp.commits||[]).slice().reverse().slice(0,30).map(cRow).join(''):'')
+  +(runs?.workflow_runs?.length?`<div class="card glass"><h3>Recent builds</h3>${runs.workflow_runs.map(r=>`<div style="margin:6px 0"><span class="pill ${r.conclusion=='success'?'ok':r.conclusion=='failure'?'no':''}">${r.conclusion||r.status}</span>${esc(r.name)} <small>· ${ago(r.created_at)}</small></div>`).join('')}</div>`:'')}
+ $('v').innerHTML=h}
+async function detail(sha){sheet(1,'Loading…');const c=await api('/commits/'+sha);
+ sheet(1,`<h3 style="margin-top:0">${esc(c.commit.message.split('\n')[0])}</h3><small>${esc(c.commit.author.name)} · ${new Date(c.commit.author.date).toLocaleString()}</small><p>${md(c.commit.message.split('\n').slice(1).join('\n'))}</p>
+ <span class="pill ok">+${c.stats.additions}</span><span class="pill no">−${c.stats.deletions}</span><span class="pill">${c.files.length} files</span>
+ ${c.files.map(f=>`<div class="card glass" style="margin-top:10px"><b style="word-break:break-all">${esc(f.filename)}</b><br><small>${f.status} · +${f.additions} −${f.deletions}</small>${f.patch?`<pre>${f.patch.split('\n').map(l=>`<span class="${l[0]=='+'?'ad':l[0]=='-'?'de':''}">${esc(l)}</span>`).join('\n')}</pre>`:''}</div>`).join('')}
+ <button onclick="ext('${c.html_url}')">Open on GitHub ↗</button>`)}
+async function rel(){$('v').innerHTML='<div class="card glass">Loading…</div>';const r=await api('/releases?per_page=20');
+ $('v').innerHTML=r.length?r.map(x=>rc(x)).join(''):'<div class="card glass">No releases yet.</div>'}
+function set(){const f=(k,l,t='text')=>`<label>${l}</label><input type="${t}" id="s_${k}" value="${esc(S[k])}">`;
+ $('v').innerHTML=`<div class="card glass"><h3>Repository</h3>${f('repo','Repo (owner/name)')}${f('nightly','Nightly release tag')}${f('token','GitHub token (optional, raises rate limit)','password')}</div>
+ <div class="card glass"><h3>Appearance & Live</h3><label>Theme</label><select id="s_th"><option value="dark">Dark glass</option><option value="light">Light glass</option></select>${f('a','Accent colour','color')}<label>Auto refresh</label><select id="s_rf">${[[0,'Off'],[30,'30 sec'],[60,'1 min'],[300,'5 min']].map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></div>
+ <button style="width:100%;background:var(--a);color:#fff" onclick="save()">Save</button> <button style="width:100%;margin-top:8px" onclick="localStorage.clear();location.reload()">Reset & clear cache</button>`;
+ $('s_th').value=S.th;$('s_rf').value=S.rf}
+function save(){['repo','main','nightly','token','th','a','rf'].forEach(k=>S[k]=$('s_'+k).value.trim());S.rf=+S.rf;store();css();timer();toast('Saved');go('home')}
+let tm;function timer(){clearInterval(tm);if(S.rf>0)tm=setInterval(()=>{if(tab!='set')load()},S.rf*1000)}
+nav();timer();load();
+</script></body></html>
